@@ -1,0 +1,32 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Получение исходного кода
+        uses: actions/checkout@v4
+
+      - name: Настройка Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Установка зависимостей
+        run: pip install -r requirements.txt
+
+      - name: Поднятие сервисов (PostgreSQL и ClickHouse)
+        run: docker compose up -d postgres clickhouse
+
+      - name: Запуск тестов
+        run: pytest -v
+
+      - name: Сборка Docker-образа приложения
+        run: docker build -t book-tracker-app .
